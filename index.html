@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スキルビルダー</title>
+<style>
+:root{
+  --bg:#f4f1ea; --card:#ffffff; --ink:#2d2a26; --muted:#6f6657;
+  --accent:#2f6f6a; --accent-dark:#245450; --accent-soft:#e3efed;
+  --warn:#b5651d; --warn-soft:#faecd9; --ok:#2f7d4f; --ok-soft:#e4f0e7;
+  --line:#e6e1d6; --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Sans GB",
+    "Apple SD Gothic Neo","PingFang TC","PingFang SC","Noto Sans JP",sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.75;-webkit-text-size-adjust:100%;
+}
+header{text-align:center;padding:30px 20px 4px;}
+header h1{font-size:1.7rem;letter-spacing:.02em;}
+.tagline{color:var(--muted);margin-top:4px;font-size:.95rem;}
+.safety-badge{
+  display:inline-block;margin:12px auto 0;background:var(--ok-soft);
+  color:var(--ok);border:1px solid #cfe4d6;border-radius:999px;
+  padding:7px 16px;font-size:.85rem;font-weight:600;
+}
+.langbar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px auto 0;}
+.lang-btn{
+  border:1.5px solid var(--line);background:#fff;border-radius:999px;
+  padding:5px 12px;font-size:.82rem;font-family:inherit;cursor:pointer;color:var(--ink);
+  display:flex;align-items:center;gap:5px;
+}
+.lang-btn:hover{border-color:var(--accent);}
+.lang-btn.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+.intro{max-width:1180px;margin:14px auto 0;padding:0 20px;}
+.intro details{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:4px 16px;box-shadow:var(--shadow);
+}
+.intro summary{cursor:pointer;font-weight:600;font-size:.9rem;padding:8px 0;list-style:none;}
+.intro summary::-webkit-details-marker{display:none;}
+.intro summary::before{content:"▸ ";color:var(--accent);}
+.intro details[open] summary::before{content:"▾ ";}
+.intro .ibody{font-size:.88rem;color:var(--muted);padding:4px 0 12px;}
+.intro .ibody code{
+  background:var(--accent-soft);padding:1px 6px;border-radius:5px;
+  font-size:.85em;color:var(--accent-dark);
+}
+main{
+  max-width:1180px;margin:0 auto;padding:18px 20px 60px;
+  display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;
+}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:20px;margin-bottom:18px;box-shadow:var(--shadow);
+}
+.builder .card:last-child{margin-bottom:0;}
+.card h2{font-size:1.05rem;display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.step{
+  background:var(--accent);color:#fff;width:26px;height:26px;border-radius:50%;
+  display:inline-grid;place-items:center;font-size:.85rem;flex:none;font-weight:700;
+}
+.optional{font-size:.76rem;color:var(--muted);font-weight:400;}
+.hint{font-size:.85rem;color:var(--muted);margin-bottom:12px;}
+label{display:block;font-size:.86rem;font-weight:700;margin:14px 0 4px;}
+label .sub{font-weight:400;color:var(--muted);font-size:.82rem;}
+input[type=text],input[type=email],textarea{
+  width:100%;border:1.5px solid var(--line);border-radius:10px;
+  padding:10px 12px;font-size:.95rem;font-family:inherit;color:var(--ink);background:#fcfbf8;
+}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);background:#fff;}
+textarea{resize:vertical;min-height:80px;line-height:1.65;}
+.id-result{font-size:.82rem;color:var(--muted);margin-top:6px;}
+.id-result b{color:var(--accent-dark);font-family:ui-monospace,Menlo,monospace;}
+.tile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;}
+.tile{
+  border:1.5px solid var(--line);border-radius:12px;background:#fcfbf8;
+  padding:11px 6px;text-align:center;cursor:pointer;transition:.12s;
+  min-height:86px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;font-family:inherit;color:var(--ink);
+}
+.tile:hover{border-color:var(--accent);transform:translateY(-1px);}
+.tile:active{transform:translateY(0);}
+.tile.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent);}
+.tile .ico{font-size:1.55rem;line-height:1;}
+.tile .lbl{font-size:.79rem;font-weight:700;}
+.tile .chk{font-size:.7rem;color:var(--accent);font-weight:800;height:.95rem;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 6px;}
+.chip{
+  border:1.5px solid var(--line);background:#fcfbf8;border-radius:999px;
+  padding:6px 13px;font-size:.83rem;font-family:inherit;cursor:pointer;color:var(--ink);
+}
+.chip:hover{border-color:var(--accent);}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+.chip.custom{border-style:dashed;}
+select#whenSelect{
+  width:100%;border:1.5px solid var(--line);border-radius:10px;
+  padding:10px 12px;font-size:.92rem;font-family:inherit;color:var(--ink);
+  background:#fcfbf8;margin-bottom:8px;
+}
+select#whenSelect:focus{outline:none;border-color:var(--accent);}
+.aid-help{font-size:.8rem;color:var(--warn);margin-top:5px;}
+.aid-help[hidden]{display:none;}
+.tpl-sublabel{
+  font-size:.8rem;font-weight:700;color:var(--muted);
+  margin:16px 0 9px;border-top:1px dashed var(--line);padding-top:14px;
+}
+.gen-desc{margin-top:12px;background:var(--accent-soft);border-radius:10px;padding:11px 13px;}
+.gen-desc .glabel{
+  font-size:.74rem;font-weight:700;color:var(--accent-dark);
+  text-transform:uppercase;letter-spacing:.06em;
+}
+.gen-desc p{font-size:.93rem;margin-top:3px;min-height:1.4em;}
+.gen-desc .empty{color:var(--muted);}
+.gen-desc .count{font-size:.76rem;color:var(--muted);margin-top:4px;}
+.field-card{
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  margin-top:12px;background:#fcfbf8;
+}
+.field-card .fhead{
+  display:flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem;margin-bottom:6px;
+}
+.field-card .fhead .ico{font-size:1.1rem;}
+.empty-note{font-size:.84rem;color:var(--muted);font-style:italic;padding:6px 0;}
+.checklist{list-style:none;display:flex;flex-direction:column;gap:9px;margin:6px 0 4px;}
+.checklist li{display:flex;gap:9px;align-items:flex-start;font-size:.88rem;}
+.checklist .mark{
+  flex:none;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+  font-size:.78rem;font-weight:800;margin-top:2px;
+}
+.checklist .ok .mark{background:var(--ok-soft);color:var(--ok);}
+.checklist .ng .mark{background:var(--warn-soft);color:var(--warn);}
+.checklist .cmsg{display:block;color:var(--warn);font-size:.82rem;}
+.output-warn{
+  display:none;background:var(--warn-soft);color:var(--warn);
+  border:1px solid #ecd3ad;border-radius:10px;padding:9px 13px;font-size:.84rem;margin:12px 0;
+}
+.output-warn.show{display:block;}
+.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+button.action{
+  flex:1;min-width:150px;border:none;border-radius:11px;padding:13px 16px;
+  font-size:.95rem;font-weight:700;font-family:inherit;cursor:pointer;transition:.12s;
+}
+button.primary{background:var(--accent);color:#fff;}
+button.primary:hover{background:var(--accent-dark);}
+button.secondary{background:#fff;color:var(--accent-dark);border:1.5px solid var(--accent);}
+button.secondary:hover{background:var(--accent-soft);}
+.install-hint{
+  margin-top:14px;font-size:.85rem;color:var(--muted);
+  background:#fcfbf8;border:1px dashed var(--line);border-radius:10px;padding:11px 13px;
+}
+.install-hint code{
+  background:var(--ink);color:#f4f1ea;padding:2px 7px;border-radius:5px;
+  font-size:.84em;font-family:ui-monospace,Menlo,monospace;
+}
+.install-hint .toast{color:var(--ok);font-weight:700;}
+.cta-card{background:linear-gradient(135deg,var(--accent),var(--accent-dark));border:none;}
+.cta-card h2{color:#fff;}
+.cta-card p{font-size:.9rem;margin:8px 0 14px;color:rgba(255,255,255,.92);}
+.cta-buttons{display:flex;gap:10px;flex-wrap:wrap;}
+.cta-buttons a{
+  flex:1;min-width:150px;text-align:center;text-decoration:none;
+  border-radius:11px;padding:12px 16px;font-weight:700;font-size:.92rem;
+}
+.cta-buttons .b1{background:#fff;color:var(--accent-dark);}
+.cta-buttons .b2{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.5);}
+.preview{position:sticky;top:18px;}
+.preview .card{margin-bottom:0;}
+.preview h2{font-size:1.05rem;margin-bottom:4px;}
+.preview .phint{font-size:.82rem;color:var(--muted);margin-bottom:10px;}
+pre#previewArea{
+  background:#2d2a26;color:#f4f1ea;border-radius:12px;padding:16px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.83rem;
+  line-height:1.65;white-space:pre-wrap;word-break:break-word;max-height:70vh;overflow:auto;
+}
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(45,42,38,.55);
+  display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;
+}
+.modal-overlay[hidden]{display:none;}
+.modal{
+  background:#fff;border-radius:16px;padding:24px;max-width:380px;width:100%;
+  box-shadow:0 20px 50px rgba(0,0,0,.3);
+}
+.modal h3{font-size:1.15rem;margin-bottom:8px;}
+.modal>p{font-size:.88rem;color:var(--muted);margin-bottom:12px;}
+.modal input{margin-bottom:10px;}
+.modal .action{width:100%;margin-bottom:8px;}
+.modal-skip{
+  background:none;border:none;color:var(--muted);font-size:.84rem;
+  cursor:pointer;width:100%;font-family:inherit;text-decoration:underline;
+}
+.modal-privacy{font-size:.76rem;color:var(--muted);margin-top:8px;}
+.modal-err{color:var(--warn);font-size:.82rem;margin-bottom:8px;}
+.modal-err[hidden]{display:none;}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 20px 40px;}
+@media(max-width:880px){
+  main{grid-template-columns:1fr;}
+  .preview{position:static;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 data-i18n="title"></h1>
+  <p class="tagline" data-i18n="tagline"></p>
+  <div class="safety-badge" data-i18n="safety"></div>
+  <div class="langbar" id="langbar"></div>
+</header>
+
+<div class="intro">
+  <details>
+    <summary data-i18n="introSummary"></summary>
+    <div class="ibody" data-i18n-html="introBody"></div>
+  </details>
+</div>
+
+<main>
+  <div class="builder">
+
+    <section class="card">
+      <h2><span class="step">1</span><span data-i18n="step1"></span>
+        <span class="optional" data-i18n="optional"></span></h2>
+      <p class="hint" data-i18n="step1hint"></p>
+      <div class="tile-grid" id="templateGrid"></div>
+      <p class="tpl-sublabel" id="tplIndustryLabel"></p>
+      <div class="tile-grid" id="templateGridIndustry"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">2</span><span data-i18n="step2"></span></h2>
+      <p class="hint" data-i18n="step2hint"></p>
+      <input type="text" id="skillId" data-i18n-ph="idPlaceholder" autocomplete="off">
+      <p class="id-result" id="idResult"></p>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">3</span><span data-i18n="step3"></span></h2>
+      <p class="hint" data-i18n="step3hint"></p>
+      <label><span data-i18n="label1"></span> <span class="sub" data-i18n="label1sub"></span></label>
+      <select id="whenSelect"></select>
+      <input type="text" id="whenToUse" data-i18n-ph="ph1" autocomplete="off">
+      <p class="aid-help" id="whenAidHelp" data-i18n="whenAidHelp" hidden></p>
+      <label><span data-i18n="label2"></span> <span class="sub" data-i18n="label2sub"></span></label>
+      <div class="chips" id="whatChips"></div>
+      <input type="text" id="whatItDoes" data-i18n-ph="ph2" autocomplete="off">
+      <div class="gen-desc">
+        <span class="glabel" data-i18n="glabel"></span>
+        <p id="descPreview" class="empty"></p>
+        <div class="count" id="descCount"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">4</span><span data-i18n="step4"></span></h2>
+      <p class="hint" data-i18n="step4hint"></p>
+      <div class="tile-grid" id="componentGrid"></div>
+      <div id="componentFields"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">5</span><span data-i18n="step5"></span></h2>
+      <ul class="checklist" id="checklist"></ul>
+      <div class="output-warn" id="outputWarn"></div>
+      <div class="buttons">
+        <button class="action primary" id="downloadBtn" data-i18n="download"></button>
+        <button class="action secondary" id="copyBtn" data-i18n="copy"></button>
+      </div>
+      <div class="install-hint" id="installHint"></div>
+    </section>
+
+    <section class="card cta-card" id="ctaCard">
+      <h2><span data-i18n="ctaTitle"></span></h2>
+      <p data-i18n="ctaBody"></p>
+      <div class="cta-buttons">
+        <a class="b1" id="ctaOrder" target="_blank" rel="noopener" data-i18n="ctaOrder"></a>
+        <a class="b2" id="ctaCourse" target="_blank" rel="noopener" data-i18n="ctaCourse"></a>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="preview">
+    <div class="card">
+      <h2 data-i18n="previewTitle"></h2>
+      <p class="phint" data-i18n="previewHint"></p>
+      <pre id="previewArea"></pre>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div data-i18n="footer"></div>
+  <div id="privacyNote" data-i18n="privacyNote" style="display:none;margin-top:6px;opacity:.75;font-size:.95em"></div>
+</footer>
+
+<div class="modal-overlay" id="emailModal" hidden>
+  <div class="modal">
+    <h3 data-i18n="emailTitle"></h3>
+    <p data-i18n="emailBody"></p>
+    <input type="email" id="emailInput" data-i18n-ph="emailPh" autocomplete="email">
+    <p class="modal-err" id="emailErr" hidden></p>
+    <button class="action primary" id="emailSubmit" data-i18n="emailSubmit"></button>
+    <button class="modal-skip" id="emailSkip" data-i18n="emailSkip"></button>
+    <p class="modal-privacy" data-i18n="emailPrivacy"></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   設定 ─ 配布時にここを編集してください
+   formEndpoint    : メール登録先（Formspree等のURL）。空ならメール登録なしで即ダウンロード。
+   allowSkip       : true=「あとで」スキップ可（ソフトゲート） / false=メール必須（ハードゲート）
+   orderUrl        : 「オーダーメイドを相談する」リンク先（空/"#"のままならボタン非表示）
+   courseUrl       : 「AI講座を見る」リンク先（空/"#"のままならボタン非表示。両方未設定ならCTA枠ごと非表示）
+   goatcounterCode : GoatCounterのアカウント名（例 "hdslai"）。匿名アクセス解析。空なら計測しない。
+   ============================================================ */
+const CONFIG = {
+  formEndpoint: "",
+  allowSkip: true,
+  orderUrl: "#",
+  courseUrl: "#",
+  goatcounterCode: "hdslai"
+};
+
+/* 部品（全言語共通の構造） */
+const COMPONENT_META = [
+  {key:"viewpoint",icon:"🧭"},
+  {key:"input",    icon:"📥"},
+  {key:"steps",    icon:"📋"},
+  {key:"output",   icon:"📤"},
+  {key:"tone",     icon:"🗣️"},
+  {key:"examples", icon:"💡"},
+  {key:"refs",     icon:"📚"},
+  {key:"donts",    icon:"⛔"}
+];
+
+/* テンプレート（全言語共通の構造） */
+const TEMPLATE_META = [
+  {id:"blog-writer",      icon:"✍️", cat:"general",  on:["steps","output","tone","donts"]},
+  {id:"research-summary", icon:"🔍", cat:"general",  on:["steps","output","donts"]},
+  {id:"doc-checker",      icon:"✅", cat:"general",  on:["input","steps","output","donts"]},
+  {id:"doc-formatter",    icon:"📄", cat:"general",  on:["input","steps","output","donts"]},
+  {id:"translator",       icon:"🌐", cat:"general",  on:["input","output","tone","donts"]},
+  {id:"hd-reading-notes", icon:"🔮", cat:"industry", on:["viewpoint","steps","output","tone","donts"]},
+  {id:"consult-intake",   icon:"🗂️", cat:"industry", on:["viewpoint","input","steps","output","donts"]},
+  {id:"doc-completeness-check", icon:"📑", cat:"industry", on:["input","steps","output","donts"]}
+];
+
+/* ============================================================
+   多言語テキスト
+   ============================================================ */
+const I18N = {
+
+/* ---------- 日本語 ---------- */
+jp:{
+  htmlLang:`ja`, flag:`🇯🇵`, langName:`日本語`,
+  title:`スキルビルダー`,
+  tagline:`タップして組み合わせるだけ。安全なClaude Codeスキルを作れます。`,
+  safety:`🔒 出力は指示文（テキスト）だけ ─ スクリプト・権限・フックは一切含みません`,
+  introSummary:`スキルって何？ はじめての方へ`,
+  introBody:`「スキル」は、Claude Code にあらかじめ持たせておく<b>仕事の手順書</b>です。正体は<code>SKILL.md</code>という1枚のテキストファイル。「いつ使うか」「何をするか」を書いておくと、Claude がその場面で自動的に従ってくれます。<br><br>世の中で配られているスキルには、中に<b>スクリプト（プログラム）</b>が仕込まれていることがあり、よく分からないまま使うと危険です。このビルダーは<b>テキストの指示だけ</b>を作るので、でき上がったスキルは中身を全部読んで理解できます。`,
+  step1:`テンプレートから始める`, optional:`（任意）`,
+  step1hint:`近いものをタップすると、下の項目が自動で埋まります。空のまま自分で作ってもOK。`,
+  step2:`スキルID`,
+  step2hint:`半角の英数字とハイフンだけ。これがスキルのフォルダ名になります。`,
+  idPlaceholder:`例: blog-writer`, idResult:`生成されるID: `,
+  idFallback:`（IDが空のときの仮の名前）`,
+  step3:`このスキルは何をする？`,
+  step3hint:`ここが一番大事。Claude はこの説明文を見て「使う／使わない」を判断します。`,
+  label1:`どんな場面で使う？`, label1sub:`（1つの場面に絞る）`,
+  ph1:`例: ブログ記事を書くとき`,
+  label2:`何をする？`, label2sub:`（チップを選ぶ／自分で書く）`,
+  ph2:`チップを選ぶか、ここに直接書く`,
+  whatCustom:`✏️ 自分で書く`,
+  glabel:`できあがる説明文（description）`,
+  descEmpty:`上の2つを入力すると、ここに説明文ができます。`,
+  count:`文字数: `,
+  broadWarn:`⚠「{w}」は範囲が広すぎるかも`,
+  longWarn:`⚠ やや長め。短くまとめましょう`,
+  step4:`中身の部品を選ぶ`,
+  step4hint:`必要なものをタップ。選んだ部品だけ、下に入力欄が出ます。`,
+  noComp:`まだ部品が選ばれていません。上のアイコンをタップして追加してください。`,
+  step5:`安全チェックと出力`,
+  chk1:`発火条件（いつ使うか）が具体的`,
+  chk1empty:`「どんな場面で使う？」が空です。`,
+  chk1short:`もう少し具体的に書きましょう。`,
+  chk1broad:`「{w}」は広すぎます。場面を1つに絞りましょう。`,
+  chk2:`やることが1つに絞れている`,
+  chk2empty:`「何をする？」が空です。`,
+  chk2short:`もう少し具体的に書きましょう。`,
+  chk2broad:`「{w}」は広すぎます。役割を1つに。`,
+  chk2many:`役割が複数あるかも。1スキル＝1役割に分けましょう。`,
+  chk3:`「やらないこと」を書いた`,
+  chk3msg:`⛔『やらないこと』の部品を選んで記入しましょう。事故を防げます。`,
+  chk4:`危険な要素を含まない（スクリプト・権限なし）`,
+  outWarn:`⚠ 未完了の項目があります。直してから配布すると安心です（出力は今でもできます）。`,
+  download:`SKILL.md をダウンロード`, copy:`本文をコピー`,
+  copied:`✓ コピーしました`,
+  copyFail:`⚠ コピーできませんでした。プレビューから手動でコピーしてください。`,
+  install1:`保存先: `,
+  install2:`この名前のフォルダを作り、その中にダウンロードした SKILL.md を入れてください。`,
+  previewTitle:`プレビュー`,
+  previewHint:`これがそのまま SKILL.md の中身になります。`,
+  footer:`スキルビルダー ── 1スキル＝1つの役割。迷ったら役割を分けましょう。`,
+  privacyNote:`このページは匿名のアクセス解析を使っています（Cookieなし）。`,
+  confirmTpl:`テンプレートを読み込むと、今の入力が置きかわります。よろしいですか？`,
+  descPlaceholder:`（説明文を入力してください）`, selected:`✓ 選択中`,
+  ctaTitle:`もっと活用したい方へ`,
+  ctaBody:`本格的なスキルづくり、あなたの業務に合わせたオーダーメイドのスキル制作、AI活用講座にご興味はありますか？`,
+  ctaOrder:`オーダーメイドを相談する`, ctaCourse:`AI講座を見る`,
+  emailTitle:`ファイルを受け取る前に`,
+  emailBody:`メールアドレスを入力すると SKILL.md をダウンロードできます。`,
+  emailPh:`your@email.com`, emailSubmit:`受け取る`, emailSkip:`あとでにする`,
+  emailPrivacy:`メールアドレスはお知らせの目的のみに使い、第三者には渡しません。`,
+  emailThanks:`✓ ありがとうございます`,
+  emailErr:`正しいメールアドレスを入力してください。`,
+  emailErr2:`送信に失敗しました。通信環境を確認して、もう一度お試しください。`,
+  whenPrefix:``, whenSuffix:`に使う。`, period:`。`,
+  whatPresets:[
+    {label:`下書きを作る`,   value:`読みやすい下書きを作る`},
+    {label:`要点をまとめる`, value:`要点を整理してまとめる`},
+    {label:`点検する`,       value:`内容を点検し、直す点を挙げる`},
+    {label:`体裁を整える`,   value:`決まった書式に体裁を整える`},
+    {label:`翻訳する`,       value:`指定された言語に訳す`}
+  ],
+  whenSelectDefault:`場面の型を選ぶ…`, whenCustom:`自分で書く`,
+  whenAidHelp:`「___」の部分を、あなたの具体的な場面に書きかえてください。`,
+  confirmReplace:`今の「場面」の入力を置きかえますか？`,
+  tplIndustryLabel:`業種別の出発点（HD・士業）`,
+  whenPatterns:[
+    {label:`文章や資料を作る場面`,   scaffold:`___を書くとき`},
+    {label:`内容をチェックする場面`, scaffold:`___をチェックするとき`},
+    {label:`情報を調べる場面`,       scaffold:`___について調べるとき`},
+    {label:`相談・依頼を受ける場面`, scaffold:`___の相談を受けたとき`},
+    {label:`翻訳・言いかえの場面`,   scaffold:`___を翻訳するとき`}
+  ],
+  comp:{
+    input:{label:`入力`,ph:`このスキルが受け取るもの（例: テーマ、対象の文章）`},
+    steps:{label:`手順`,ph:`1行に1ステップ。上から順番に書く。`},
+    output:{label:`出力フォーマット`,ph:`出力の形・長さ・構成（例: 見出し+本文1500字）`},
+    tone:{label:`口調・文体`,ph:`例: です・ます調。専門用語はさけてやさしく。`},
+    examples:{label:`例`,ph:`入力と出力の具体例。`},
+    refs:{label:`参照ファイル`,ph:`1行に1パス（例: ~/Documents/...）`},
+    donts:{label:`やらないこと`,ph:`1行に1つ。やってはいけないこと。`},
+    viewpoint:{label:`視点・立場`,ph:`どんな目線で取り組むか（例:「初心者にわかる言葉で」「顧客対応の目線で」）。「なんでも知っている専門家」型はさける。`}
+  },
+  tpl:{
+    "blog-writer":{name:`文章を書く`,whenToUse:`ブログやお知らせの文章を書くとき`,
+      whatItDoes:`指定されたテーマで読みやすい下書きを作る`,
+      text:{steps:`テーマと目的を確認する\n構成（見出し）を先に決める\n本文を書く\n読み返して整える`,
+        output:`タイトル + 本文。長さの指定がなければ1500字程度。`,
+        tone:`です・ます調。専門用語はさけ、やさしく書く。`,
+        donts:`事実を確認せずに断定しない\n指定された長さを大きく超えない`}},
+    "research-summary":{name:`調べてまとめる`,whenToUse:`あるテーマについて調べて要点を知りたいとき`,
+      whatItDoes:`テーマを調べ、要点を箇条書きでまとめる`,
+      text:{steps:`調べる範囲を確認する\n情報を集める\n要点を整理する\n情報源を添える`,
+        output:`要点の箇条書き（5〜8項目）+ 参考にした情報源。`,
+        donts:`出典のない情報を事実として書かない\n推測と事実を混ぜない`}},
+    "doc-checker":{name:`チェックする`,whenToUse:`文章や書類を提出前にチェックしたいとき`,
+      whatItDoes:`指定された観点で内容を点検し、直すべき点を挙げる`,
+      text:{input:`チェック対象の文章または書類`,
+        steps:`チェックする観点を確認する\n上から順に読む\n問題点を書き出す\n直し方を添える`,
+        output:`問題点のリスト。各項目に「場所 / 問題 / 直し方」を書く。`,
+        donts:`本文を勝手に書き換えない（指摘だけ行う）`}},
+    "doc-formatter":{name:`文書を整える`,whenToUse:`文書の体裁や書式を整えたいとき`,
+      whatItDoes:`決まった書式に合わせて文書の見た目を整える`,
+      text:{input:`整える対象の文書`,
+        steps:`目標の書式を確認する\n見出し・段落・箇条書きを整える\n表記をそろえる`,
+        output:`書式が整った文書。内容は変えない。`,
+        donts:`文章の中身や意味を変えない`}},
+    "translator":{name:`翻訳する`,whenToUse:`文章を別の言語に訳したいとき`,
+      whatItDoes:`指定された言語へ、意味を保って自然に訳す`,
+      text:{input:`訳したい文章と、訳す先の言語`,
+        output:`訳文のみ。元の改行・段落を保つ。`,
+        tone:`直訳ではなく、その言語として自然な表現にする。`,
+        donts:`原文にない情報を足さない\n固有名詞を勝手に変えない`}},
+    "hd-reading-notes":{name:`HDリーディングメモ`,whenToUse:`ヒューマンデザインのリーディング内容をメモにまとめるとき`,
+      whatItDoes:`セッションで伝える要点をメモの下書きにする`,
+      text:{viewpoint:`ヒューマンデザインを初めて聞く人にも伝わる言葉で書く立場。`,
+        steps:`扱うテーマ（タイプ・権威・プロファイル等）を確認する\n要点を書き出す\n相手に伝わる順に並べる\n話し言葉のメモに整える`,
+        output:`見出しごとの要点メモ。専門用語にはひとことの補足をつける。`,
+        tone:`やさしく、相手に語りかける口調。`,
+        donts:`チャートの解釈そのものをAIに作らせない（自分の見立てを入れる）\n決めつける言い方をしない`}},
+    "consult-intake":{name:`相談ヒアリング整理`,whenToUse:`お客様の相談・ヒアリング内容を整理するとき`,
+      whatItDoes:`聞き取った内容を整理し、論点と次の確認事項を洗い出す`,
+      text:{viewpoint:`相談者の立場に立ち、聞きもれがないか確認する目線で見る。`,
+        input:`相談・ヒアリングのメモや書き起こし`,
+        steps:`相談の目的を確認する\n事実と要望を分けて整理する\n論点を書き出す\n次に確認すべきことを挙げる`,
+        output:`「相談の目的／事実／要望／論点／次の確認事項」の整理リスト。`,
+        donts:`法的・専門的な可否の判断はしない（整理だけ行う）\n聞いていないことを推測で補わない`}},
+    "doc-completeness-check":{name:`書類チェック観点`,whenToUse:`申請書類などの記入漏れ・不備を点検するとき`,
+      whatItDoes:`決めた観点で記入漏れや不備を洗い出して指摘する`,
+      text:{input:`チェック対象の書類と、チェック観点のリスト`,
+        steps:`チェック観点を確認する\n項目ごとに記入の有無を見る\n不備・疑問点を書き出す\n確認すべき箇所を伝える`,
+        output:`「項目／状態（OK・要確認・未記入）／コメント」のチェック表。`,
+        donts:`法的な可否や受理可否の判断はしない\n制度・要件の最新情報は公的情報や専門家で確認するよう促す`}}
+  },
+  broad:[`なんでも`,`何でも`,`いろいろ`,`色々`,`様々`,`さまざま`,`全般`,`あらゆる`,`すべて`,`全て`,`万能`,`オールマイティ`]
+},
+
+/* ---------- 繁體中文 ---------- */
+tw:{
+  htmlLang:`zh-Hant`, flag:`🇹🇼`, langName:`繁體中文`,
+  title:`技能建構器`,
+  tagline:`只要點選並組合，就能做出安全的 Claude Code 技能。`,
+  safety:`🔒 輸出只有指示文字 ─ 不含任何腳本、權限或掛鉤`,
+  introSummary:`技能是什麼？給第一次使用的你`,
+  introBody:`「技能」是事先讓 Claude Code 持有的<b>工作說明書</b>。它的本體是一個叫做<code>SKILL.md</code>的純文字檔。只要寫下「何時使用」「做什麼」，Claude 就會在那個情境自動依照它執行。<br><br>網路上流傳的技能，有些內部藏有<b>腳本（程式）</b>，在不了解的情況下使用會有風險。這個工具只會產生<b>純文字的指示</b>，所以做出來的技能可以完整讀懂。`,
+  step1:`從範本開始`, optional:`（非必填）`,
+  step1hint:`點選接近的範本，下方項目會自動填入。也可以留空自行製作。`,
+  step2:`技能 ID`,
+  step2hint:`只能用半形英數字與連字號。這會成為技能的資料夾名稱。`,
+  idPlaceholder:`例：blog-writer`, idResult:`產生的 ID：`,
+  idFallback:`（ID 留空時的暫定名稱）`,
+  step3:`這個技能要做什麼？`,
+  step3hint:`這裡最重要。Claude 會看這段說明來判斷「用或不用」。`,
+  label1:`在什麼情境下使用？`, label1sub:`（聚焦於單一情境）`,
+  ph1:`例：撰寫部落格文章時`,
+  label2:`要做什麼？`, label2sub:`（選擇標籤／自行填寫）`,
+  ph2:`選擇標籤，或在此直接填寫`,
+  whatCustom:`✏️ 自行撰寫`,
+  glabel:`產生的說明文（description）`,
+  descEmpty:`填入上面兩項後，這裡會出現說明文。`,
+  count:`字數：`,
+  broadWarn:`⚠「{w}」的範圍可能太廣`,
+  longWarn:`⚠ 有點長，請精簡。`,
+  step4:`選擇內容部件`,
+  step4hint:`點選需要的部件。只有選取的部件會在下方出現輸入欄。`,
+  noComp:`尚未選擇任何部件。請點選上方圖示來新增。`,
+  step5:`安全檢查與輸出`,
+  chk1:`觸發條件（何時使用）夠具體`,
+  chk1empty:`「在什麼情境下使用？」是空的。`,
+  chk1short:`請再寫得具體一些。`,
+  chk1broad:`「{w}」太廣了，請聚焦於單一情境。`,
+  chk2:`要做的事已聚焦為一件`,
+  chk2empty:`「要做什麼？」是空的。`,
+  chk2short:`請再寫得具體一些。`,
+  chk2broad:`「{w}」太廣了，角色請收斂為一個。`,
+  chk2many:`可能有多個角色。請拆成 1 技能＝1 角色。`,
+  chk3:`已寫下「不該做的事」`,
+  chk3msg:`⛔ 請選擇「不該做的事」部件並填寫，可以避免事故。`,
+  chk4:`不含危險元素（無腳本、無權限）`,
+  outWarn:`⚠ 有未完成的項目。修正後再發佈較安心（現在仍可輸出）。`,
+  download:`下載 SKILL.md`, copy:`複製內文`,
+  copied:`✓ 已複製`,
+  copyFail:`⚠ 無法複製，請從預覽手動複製。`,
+  install1:`儲存位置：`,
+  install2:`建立這個名稱的資料夾，把下載的 SKILL.md 放進去。`,
+  previewTitle:`預覽`,
+  previewHint:`這會直接成為 SKILL.md 的內容。`,
+  footer:`技能建構器 ── 1 技能＝1 個角色。猶豫時就把角色拆開。`,
+  privacyNote:`本頁使用匿名的存取分析（不使用 Cookie）。`,
+  confirmTpl:`載入範本會覆蓋目前的輸入內容，要繼續嗎？`,
+  descPlaceholder:`（請輸入說明文）`, selected:`✓ 已選`,
+  ctaTitle:`想更進一步運用嗎？`,
+  ctaBody:`需要正式的技能製作、為您的業務量身打造的技能，或想上 AI 應用課程嗎？`,
+  ctaOrder:`洽詢客製化製作`, ctaCourse:`查看 AI 課程`,
+  emailTitle:`取得檔案前`,
+  emailBody:`輸入電子郵件地址即可下載 SKILL.md。`,
+  emailPh:`your@email.com`, emailSubmit:`取得`, emailSkip:`下次再說`,
+  emailPrivacy:`電子郵件僅用於通知，不會提供給第三方。`,
+  emailThanks:`✓ 感謝您`,
+  emailErr:`請輸入正確的電子郵件地址。`,
+  emailErr2:`送出失敗。請確認網路連線後再試一次。`,
+  whenPrefix:``, whenSuffix:`時使用。`, period:`。`,
+  whatPresets:[
+    {label:`建立草稿`, value:`建立易讀的草稿`},
+    {label:`彙整重點`, value:`整理並彙整重點`},
+    {label:`檢查`,     value:`檢查內容並列出應修正之處`},
+    {label:`整理格式`, value:`整理成固定的格式`},
+    {label:`翻譯`,     value:`翻成指定的語言`}
+  ],
+  whenSelectDefault:`選擇場面類型…`, whenCustom:`自行填寫`,
+  whenAidHelp:`請把「___」改寫成你的具體場面。`,
+  confirmReplace:`要置換目前「場面」的輸入嗎？`,
+  tplIndustryLabel:`業種別的起點（HD・專業士業）`,
+  whenPatterns:[
+    {label:`製作文章或資料的場面`, scaffold:`撰寫___`},
+    {label:`檢查內容的場面`,       scaffold:`檢查___`},
+    {label:`查找資訊的場面`,       scaffold:`查找___`},
+    {label:`接受諮詢委託的場面`,   scaffold:`接受___的諮詢`},
+    {label:`翻譯或改寫的場面`,     scaffold:`翻譯___`}
+  ],
+  comp:{
+    input:{label:`輸入`,ph:`這個技能會收到的東西（例：主題、目標文章）`},
+    steps:{label:`步驟`,ph:`一行一個步驟，由上而下依序寫。`},
+    output:{label:`輸出格式`,ph:`輸出的形式、長度、結構（例：標題＋內文 1500 字）`},
+    tone:{label:`語氣・風格`,ph:`例：親切有禮的語氣；避免專業術語`},
+    examples:{label:`範例`,ph:`輸入與輸出的具體範例。`},
+    refs:{label:`參考檔案`,ph:`一行一個路徑（例：~/Documents/...）`},
+    donts:{label:`不該做的事`,ph:`一行一項，不可以做的事。`},
+    viewpoint:{label:`視角・立場`,ph:`以什麼視角或立場進行（例：「用初學者也懂的說法」「以客戶服務的角度」）。避免「無所不知的專家」型設定。`}
+  },
+  tpl:{
+    "blog-writer":{name:`撰寫文章`,whenToUse:`撰寫部落格或公告文章`,
+      whatItDoes:`依指定主題建立易讀的草稿`,
+      text:{steps:`確認主題與目的\n先決定結構（標題）\n撰寫內文\n重讀並修整`,
+        output:`標題＋內文。若未指定長度，約 1500 字。`,
+        tone:`親切有禮的語氣。避免專業術語，寫得淺顯易懂。`,
+        donts:`未經查證不要斷定\n不要大幅超過指定長度`}},
+    "research-summary":{name:`查找並彙整`,whenToUse:`查找某主題並掌握重點`,
+      whatItDoes:`查找主題並以條列方式彙整重點`,
+      text:{steps:`確認查找範圍\n蒐集資訊\n整理重點\n附上資訊來源`,
+        output:`重點條列（5～8 項）＋參考的資訊來源。`,
+        donts:`不要把沒有出處的資訊當成事實\n不要混淆推測與事實`}},
+    "doc-checker":{name:`檢查`,whenToUse:`在提交前檢查文章或文件`,
+      whatItDoes:`依指定觀點檢查內容並列出應修正之處`,
+      text:{input:`要檢查的文章或文件`,
+        steps:`確認檢查觀點\n由上而下逐一閱讀\n寫出問題點\n附上修正方式`,
+        output:`問題清單。每項寫出位置／問題／修正方式。`,
+        donts:`不要擅自改寫內文（只做指正）`}},
+    "doc-formatter":{name:`整理格式`,whenToUse:`整理文件的版面或格式`,
+      whatItDoes:`依固定格式調整文件外觀`,
+      text:{input:`要整理的文件`,
+        steps:`確認目標格式\n整理標題、段落、條列\n統一用字與標示`,
+        output:`格式整齊的文件。不更動內容。`,
+        donts:`不要改變文章的內容或意思`}},
+    "translator":{name:`翻譯`,whenToUse:`把文章翻成其他語言`,
+      whatItDoes:`在保留原意的前提下自然地翻成指定語言`,
+      text:{input:`要翻譯的文章，以及目標語言`,
+        output:`僅輸出譯文，保留原本的換行與段落。`,
+        tone:`不要直譯，使用該語言中自然的表達。`,
+        donts:`不要添加原文沒有的資訊\n不要擅自更改專有名詞`}},
+    "hd-reading-notes":{name:`HD 解讀筆記`,whenToUse:`整理人類圖解讀內容的筆記`,
+      whatItDoes:`把解讀時要傳達的重點整理成筆記草稿`,
+      text:{viewpoint:`站在「即使第一次接觸人類圖也聽得懂」的角度書寫。`,
+        steps:`確認要談的主題（類型・權威・側標等）\n寫出重點\n依對方易懂的順序排列\n整理成口語的筆記`,
+        output:`各標題的重點筆記。專業術語附上一句補充。`,
+        tone:`親切、像在對對方說話的口吻。`,
+        donts:`不要讓 AI 自行做出圖表的解讀（放入自己的判讀）\n不要用斷定的說法`}},
+    "consult-intake":{name:`諮詢內容整理`,whenToUse:`整理客戶的諮詢或訪談內容`,
+      whatItDoes:`整理聽取到的內容，列出爭點與後續待確認事項`,
+      text:{viewpoint:`站在諮詢者的立場，以「是否有遺漏」的角度檢視。`,
+        input:`諮詢、訪談的筆記或逐字稿`,
+        steps:`確認諮詢的目的\n把事實與需求分開整理\n寫出爭點\n列出接下來要確認的事`,
+        output:`「諮詢目的／事實／需求／爭點／待確認事項」的整理清單。`,
+        donts:`不做法律或專業上的可否判斷（只做整理）\n沒聽到的事不要用推測補上`}},
+    "doc-completeness-check":{name:`文件檢查觀點`,whenToUse:`檢查申請文件等的填寫缺漏與疏失`,
+      whatItDoes:`依設定的觀點找出填寫缺漏與疏失並指出`,
+      text:{input:`要檢查的文件，以及檢查觀點清單`,
+        steps:`確認檢查觀點\n逐項查看是否填寫\n寫出缺漏與疑問\n指出需要確認的地方`,
+        output:`「項目／狀態（OK・待確認・未填）／備註」的檢查表。`,
+        donts:`不做法律上的可否或受理與否判斷\n提醒：制度與要件的最新資訊請以官方資訊或專家確認`}}
+  },
+  broad:[`任何`,`所有`,`各種`,`各式`,`全部`,`通用`,`萬能`,`什麼都`]
+},
+
+/* ---------- 简体中文 ---------- */
+cn:{
+  htmlLang:`zh-Hans`, flag:`🇨🇳`, langName:`简体中文`,
+  title:`技能构建器`,
+  tagline:`只要点选并组合，就能做出安全的 Claude Code 技能。`,
+  safety:`🔒 输出只有指示文字 ─ 不含任何脚本、权限或挂钩`,
+  introSummary:`技能是什么？给第一次使用的你`,
+  introBody:`「技能」是事先让 Claude Code 持有的<b>工作说明书</b>。它的本体是一个叫做<code>SKILL.md</code>的纯文本文件。只要写下「何时使用」「做什么」，Claude 就会在那个场景自动按它执行。<br><br>网上流传的技能，有些内部藏有<b>脚本（程序）</b>，在不了解的情况下使用会有风险。这个工具只会生成<b>纯文本的指示</b>，所以做出来的技能可以完整读懂。`,
+  step1:`从模板开始`, optional:`（选填）`,
+  step1hint:`点选接近的模板，下方项目会自动填入。也可以留空自行制作。`,
+  step2:`技能 ID`,
+  step2hint:`只能用半角英文数字与连字符。这会成为技能的文件夹名称。`,
+  idPlaceholder:`例：blog-writer`, idResult:`生成的 ID：`,
+  idFallback:`（ID 留空时的临时名称）`,
+  step3:`这个技能要做什么？`,
+  step3hint:`这里最重要。Claude 会看这段说明来判断「用或不用」。`,
+  label1:`在什么场景下使用？`, label1sub:`（聚焦于单一场景）`,
+  ph1:`例：撰写博客文章时`,
+  label2:`要做什么？`, label2sub:`（选择标签／自行填写）`,
+  ph2:`选择标签，或在此直接填写`,
+  whatCustom:`✏️ 自行撰写`,
+  glabel:`生成的说明文（description）`,
+  descEmpty:`填入上面两项后，这里会出现说明文。`,
+  count:`字数：`,
+  broadWarn:`⚠「{w}」的范围可能太广`,
+  longWarn:`⚠ 有点长，请精简。`,
+  step4:`选择内容部件`,
+  step4hint:`点选需要的部件。只有选取的部件会在下方出现输入栏。`,
+  noComp:`尚未选择任何部件。请点选上方图标来添加。`,
+  step5:`安全检查与输出`,
+  chk1:`触发条件（何时使用）够具体`,
+  chk1empty:`「在什么场景下使用？」是空的。`,
+  chk1short:`请再写得具体一些。`,
+  chk1broad:`「{w}」太广了，请聚焦于单一场景。`,
+  chk2:`要做的事已聚焦为一件`,
+  chk2empty:`「要做什么？」是空的。`,
+  chk2short:`请再写得具体一些。`,
+  chk2broad:`「{w}」太广了，角色请收敛为一个。`,
+  chk2many:`可能有多个角色。请拆成 1 技能＝1 角色。`,
+  chk3:`已写下「不该做的事」`,
+  chk3msg:`⛔ 请选择「不该做的事」部件并填写，可以避免事故。`,
+  chk4:`不含危险元素（无脚本、无权限）`,
+  outWarn:`⚠ 有未完成的项目。修正后再发布更安心（现在仍可输出）。`,
+  download:`下载 SKILL.md`, copy:`复制正文`,
+  copied:`✓ 已复制`,
+  copyFail:`⚠ 无法复制，请从预览手动复制。`,
+  install1:`保存位置：`,
+  install2:`创建这个名称的文件夹，把下载的 SKILL.md 放进去。`,
+  previewTitle:`预览`,
+  previewHint:`这会直接成为 SKILL.md 的内容。`,
+  footer:`技能构建器 ── 1 技能＝1 个角色。犹豫时就把角色拆开。`,
+  privacyNote:`本页使用匿名的访问分析（不使用 Cookie）。`,
+  confirmTpl:`载入模板会覆盖当前的输入内容，要继续吗？`,
+  descPlaceholder:`（请输入说明文）`, selected:`✓ 已选`,
+  ctaTitle:`想更进一步运用吗？`,
+  ctaBody:`需要正式的技能制作、为您的业务量身打造的技能，或想上 AI 应用课程吗？`,
+  ctaOrder:`咨询定制制作`, ctaCourse:`查看 AI 课程`,
+  emailTitle:`获取文件前`,
+  emailBody:`输入电子邮箱地址即可下载 SKILL.md。`,
+  emailPh:`your@email.com`, emailSubmit:`获取`, emailSkip:`下次再说`,
+  emailPrivacy:`电子邮箱仅用于通知，不会提供给第三方。`,
+  emailThanks:`✓ 感谢您`,
+  emailErr:`请输入正确的电子邮箱地址。`,
+  emailErr2:`发送失败。请确认网络连接后再试一次。`,
+  whenPrefix:``, whenSuffix:`时使用。`, period:`。`,
+  whatPresets:[
+    {label:`创建草稿`, value:`创建易读的草稿`},
+    {label:`汇总重点`, value:`整理并汇总重点`},
+    {label:`检查`,     value:`检查内容并列出应修正之处`},
+    {label:`整理格式`, value:`整理成固定的格式`},
+    {label:`翻译`,     value:`翻成指定的语言`}
+  ],
+  whenSelectDefault:`选择场面类型…`, whenCustom:`自行填写`,
+  whenAidHelp:`请把「___」改写成你的具体场面。`,
+  confirmReplace:`要替换当前「场面」的输入吗？`,
+  tplIndustryLabel:`行业专属起点（HD・专业士业）`,
+  whenPatterns:[
+    {label:`制作文章或资料的场面`, scaffold:`撰写___`},
+    {label:`检查内容的场面`,       scaffold:`检查___`},
+    {label:`查找信息的场面`,       scaffold:`查找___`},
+    {label:`接受咨询委托的场面`,   scaffold:`接受___的咨询`},
+    {label:`翻译或改写的场面`,     scaffold:`翻译___`}
+  ],
+  comp:{
+    input:{label:`输入`,ph:`这个技能会收到的东西（例：主题、目标文章）`},
+    steps:{label:`步骤`,ph:`一行一个步骤，从上到下依次写。`},
+    output:{label:`输出格式`,ph:`输出的形式、长度、结构（例：标题＋正文 1500 字）`},
+    tone:{label:`语气・风格`,ph:`例：亲切有礼的语气；避免专业术语`},
+    examples:{label:`示例`,ph:`输入与输出的具体示例。`},
+    refs:{label:`参考文件`,ph:`一行一个路径（例：~/Documents/...）`},
+    donts:{label:`不该做的事`,ph:`一行一项，不可以做的事。`},
+    viewpoint:{label:`视角・立场`,ph:`以什么视角或立场进行（例：「用初学者也懂的说法」「以客户服务的角度」）。避免「无所不知的专家」型设定。`}
+  },
+  tpl:{
+    "blog-writer":{name:`撰写文章`,whenToUse:`撰写博客或公告文章`,
+      whatItDoes:`按指定主题创建易读的草稿`,
+      text:{steps:`确认主题与目的\n先确定结构（标题）\n撰写正文\n重读并修整`,
+        output:`标题＋正文。若未指定长度，约 1500 字。`,
+        tone:`亲切有礼的语气。避免专业术语，写得通俗易懂。`,
+        donts:`未经查证不要断言\n不要大幅超过指定长度`}},
+    "research-summary":{name:`查找并汇总`,whenToUse:`查找某主题并掌握重点`,
+      whatItDoes:`查找主题并以列表方式汇总重点`,
+      text:{steps:`确认查找范围\n收集信息\n整理重点\n附上信息来源`,
+        output:`重点列表（5～8 项）＋参考的信息来源。`,
+        donts:`不要把没有出处的信息当成事实\n不要混淆推测与事实`}},
+    "doc-checker":{name:`检查`,whenToUse:`在提交前检查文章或文件`,
+      whatItDoes:`按指定观点检查内容并列出应修正之处`,
+      text:{input:`要检查的文章或文件`,
+        steps:`确认检查观点\n从上到下逐一阅读\n写出问题点\n附上修正方式`,
+        output:`问题清单。每项写出位置／问题／修正方式。`,
+        donts:`不要擅自改写正文（只做指正）`}},
+    "doc-formatter":{name:`整理格式`,whenToUse:`整理文档的版面或格式`,
+      whatItDoes:`按固定格式调整文档外观`,
+      text:{input:`要整理的文档`,
+        steps:`确认目标格式\n整理标题、段落、列表\n统一用字与标示`,
+        output:`格式整齐的文档。不更改内容。`,
+        donts:`不要改变文章的内容或意思`}},
+    "translator":{name:`翻译`,whenToUse:`把文章翻成其他语言`,
+      whatItDoes:`在保留原意的前提下自然地翻成指定语言`,
+      text:{input:`要翻译的文章，以及目标语言`,
+        output:`仅输出译文，保留原本的换行与段落。`,
+        tone:`不要直译，使用该语言中自然的表达。`,
+        donts:`不要添加原文没有的信息\n不要擅自更改专有名词`}},
+    "hd-reading-notes":{name:`HD 解读笔记`,whenToUse:`整理人类图解读内容的笔记`,
+      whatItDoes:`把解读时要传达的重点整理成笔记草稿`,
+      text:{viewpoint:`站在「即使第一次接触人类图也听得懂」的角度书写。`,
+        steps:`确认要谈的主题（类型・权威・侧标等）\n写出重点\n按对方易懂的顺序排列\n整理成口语的笔记`,
+        output:`各标题的重点笔记。专业术语附上一句补充。`,
+        tone:`亲切、像在对对方说话的口吻。`,
+        donts:`不要让 AI 自行做出图表的解读（放入自己的判读）\n不要用断定的说法`}},
+    "consult-intake":{name:`咨询内容整理`,whenToUse:`整理客户的咨询或访谈内容`,
+      whatItDoes:`整理听取到的内容，列出争点与后续待确认事项`,
+      text:{viewpoint:`站在咨询者的立场，以「是否有遗漏」的角度审视。`,
+        input:`咨询、访谈的笔记或逐字稿`,
+        steps:`确认咨询的目的\n把事实与需求分开整理\n写出争点\n列出接下来要确认的事`,
+        output:`「咨询目的／事实／需求／争点／待确认事项」的整理清单。`,
+        donts:`不做法律或专业上的可否判断（只做整理）\n没听到的事不要用推测补上`}},
+    "doc-completeness-check":{name:`文件检查观点`,whenToUse:`检查申请文件等的填写缺漏与疏失`,
+      whatItDoes:`按设定的观点找出填写缺漏与疏失并指出`,
+      text:{input:`要检查的文件，以及检查观点清单`,
+        steps:`确认检查观点\n逐项查看是否填写\n写出缺漏与疑问\n指出需要确认的地方`,
+        output:`「项目／状态（OK・待确认・未填）／备注」的检查表。`,
+        donts:`不做法律上的可否或受理与否判断\n提醒：制度与要件的最新信息请以官方信息或专家确认`}}
+  },
+  broad:[`任何`,`所有`,`各种`,`各式`,`全部`,`通用`,`万能`,`什么都`]
+},
+
+/* ---------- English ---------- */
+us:{
+  htmlLang:`en`, flag:`🇺🇸`, langName:`English`,
+  title:`Skill Builder`,
+  tagline:`Just tap and combine — build safe Claude Code skills.`,
+  safety:`🔒 Output is text instructions only — no scripts, permissions, or hooks`,
+  introSummary:`What is a skill? Start here`,
+  introBody:`A "skill" is a <b>work instruction sheet</b> you give Claude Code in advance. It is really just a single text file called <code>SKILL.md</code>. Once you write down when to use it and what to do, Claude follows it automatically in that situation.<br><br>Some skills shared online have <b>scripts (programs)</b> hidden inside, which can be risky to run without understanding them. This builder only creates <b>text instructions</b>, so the skill you make can be read and understood completely.`,
+  step1:`Start from a template`, optional:`(optional)`,
+  step1hint:`Tap the closest one and the fields below fill in automatically. You can also start from scratch.`,
+  step2:`Skill ID`,
+  step2hint:`Lowercase letters, numbers, and hyphens only. This becomes the skill's folder name.`,
+  idPlaceholder:`e.g. blog-writer`, idResult:`Generated ID: `,
+  idFallback:`(placeholder name used when the ID is empty)`,
+  step3:`What does this skill do?`,
+  step3hint:`This matters most. Claude reads this description to decide whether to use the skill.`,
+  label1:`When do you use it?`, label1sub:`(one situation only)`,
+  ph1:`e.g. writing a blog post`,
+  label2:`What does it do?`, label2sub:`(pick a chip or write your own)`,
+  ph2:`Pick a chip, or type here directly`,
+  whatCustom:`✏️ Write my own`,
+  glabel:`Generated description`,
+  descEmpty:`Fill in the two fields above and the description appears here.`,
+  count:`Length: `,
+  broadWarn:`⚠ "{w}" may be too broad`,
+  longWarn:`⚠ A bit long — keep it concise.`,
+  step4:`Choose the building blocks`,
+  step4hint:`Tap what you need. Only the blocks you choose get an input field below.`,
+  noComp:`No blocks selected yet. Tap an icon above to add one.`,
+  step5:`Safety check & output`,
+  chk1:`Trigger (when to use it) is specific`,
+  chk1empty:`"When do you use it?" is empty.`,
+  chk1short:`Add a little more detail.`,
+  chk1broad:`"{w}" is too broad — narrow it to one situation.`,
+  chk2:`The job is narrowed to one thing`,
+  chk2empty:`"What does it do?" is empty.`,
+  chk2short:`Add a little more detail.`,
+  chk2broad:`"{w}" is too broad — keep it to one role.`,
+  chk2many:`This may have several roles. Split into one skill = one role.`,
+  chk3:`"What not to do" is filled in`,
+  chk3msg:`⛔ Add the "What not to do" block and fill it in — it prevents mistakes.`,
+  chk4:`No risky elements (no scripts or permissions)`,
+  outWarn:`⚠ Some items are incomplete. Fixing them before sharing is safer (you can still export now).`,
+  download:`Download SKILL.md`, copy:`Copy the text`,
+  copied:`✓ Copied`,
+  copyFail:`⚠ Could not copy. Please copy manually from the preview.`,
+  install1:`Save to: `,
+  install2:`Create a folder with this name and put the downloaded SKILL.md inside it.`,
+  previewTitle:`Preview`,
+  previewHint:`This becomes the contents of SKILL.md exactly as shown.`,
+  footer:`Skill Builder — one skill = one role. When in doubt, split the roles.`,
+  privacyNote:`This page uses anonymous, cookie-free analytics.`,
+  confirmTpl:`Loading a template will replace your current input. Continue?`,
+  descPlaceholder:`(enter a description)`, selected:`✓ Selected`,
+  ctaTitle:`Want to get more out of this?`,
+  ctaBody:`Interested in serious skill-building, a custom skill tailored to your work, or an AI course?`,
+  ctaOrder:`Request a custom skill`, ctaCourse:`See the AI course`,
+  emailTitle:`Before you get the file`,
+  emailBody:`Enter your email address to download SKILL.md.`,
+  emailPh:`your@email.com`, emailSubmit:`Get the file`, emailSkip:`Maybe later`,
+  emailPrivacy:`Your email is used only for updates and is never shared with third parties.`,
+  emailThanks:`✓ Thank you`,
+  emailErr:`Please enter a valid email address.`,
+  emailErr2:`Submission failed. Please check your connection and try again.`,
+  whenPrefix:`Use when `, whenSuffix:`. `, period:`.`,
+  whatPresets:[
+    {label:`Draft`,     value:`Create an easy-to-read draft`},
+    {label:`Summarize`, value:`Organize and summarize the key points`},
+    {label:`Check`,     value:`Check the content and list what to fix`},
+    {label:`Format`,    value:`Tidy it into a set format`},
+    {label:`Translate`, value:`Translate it into a given language`}
+  ],
+  whenSelectDefault:`Choose a situation type…`, whenCustom:`Write my own`,
+  whenAidHelp:`Replace "___" with your own specific situation.`,
+  confirmReplace:`Replace the current situation text?`,
+  tplIndustryLabel:`Industry starting points`,
+  whenPatterns:[
+    {label:`Creating documents or content`, scaffold:`writing ___`},
+    {label:`Checking something`,             scaffold:`checking ___`},
+    {label:`Researching information`,        scaffold:`researching ___`},
+    {label:`Handling a request`,             scaffold:`handling a request about ___`},
+    {label:`Translating or rewording`,       scaffold:`translating ___`}
+  ],
+  comp:{
+    input:{label:`Input`,ph:`What this skill receives (e.g. a topic, the target text)`},
+    steps:{label:`Steps`,ph:`One step per line, in order.`},
+    output:{label:`Output format`,ph:`The shape, length, and structure (e.g. headings + 1500-char body)`},
+    tone:{label:`Tone & style`,ph:`e.g. polite and friendly; avoid jargon`},
+    examples:{label:`Examples`,ph:`Concrete examples of input and output.`},
+    refs:{label:`Reference files`,ph:`One path per line (e.g. ~/Documents/...)`},
+    donts:{label:`What not to do`,ph:`One per line. Things that must not be done.`},
+    viewpoint:{label:`Viewpoint & stance`,ph:`What viewpoint or stance to take (e.g. "explain in beginner-friendly words", "from the client's side"). Avoid an all-knowing-expert framing.`}
+  },
+  tpl:{
+    "blog-writer":{name:`Write content`,whenToUse:`writing a blog post or announcement`,
+      whatItDoes:`Create an easy-to-read draft on a given topic`,
+      text:{steps:`Confirm the topic and goal\nDecide the structure (headings) first\nWrite the body\nRe-read and polish`,
+        output:`A title and the body. About 1500 characters unless a length is specified.`,
+        tone:`Polite and friendly. Avoid jargon and keep it simple.`,
+        donts:`Do not state things as fact without checking\nDo not greatly exceed the specified length`}},
+    "research-summary":{name:`Research & summarize`,whenToUse:`you want to research a topic and learn the key points`,
+      whatItDoes:`Research a topic and summarize the key points as a list`,
+      text:{steps:`Confirm the scope\nGather information\nOrganize the key points\nAdd the sources`,
+        output:`A bulleted list of key points (5-8 items) plus the sources used.`,
+        donts:`Do not present unsourced information as fact\nDo not mix guesses with facts`}},
+    "doc-checker":{name:`Check & review`,whenToUse:`you want to check a document before submitting it`,
+      whatItDoes:`Check the content against given criteria and list what to fix`,
+      text:{input:`The document or text to be checked`,
+        steps:`Confirm the criteria\nRead through in order\nWrite out the problems\nAdd how to fix each one`,
+        output:`A list of issues. For each, note the location, the problem, and how to fix it.`,
+        donts:`Do not rewrite the text yourself — only point things out`}},
+    "doc-formatter":{name:`Format a document`,whenToUse:`you want to tidy up a document's formatting`,
+      whatItDoes:`Adjust a document's appearance to match a set format`,
+      text:{input:`The document to be formatted`,
+        steps:`Confirm the target format\nTidy headings, paragraphs, and lists\nMake notation consistent`,
+        output:`A well-formatted document. Do not change the content.`,
+        donts:`Do not change the meaning or substance of the text`}},
+    "translator":{name:`Translate`,whenToUse:`you want to translate text into another language`,
+      whatItDoes:`Translate naturally into a given language while keeping the meaning`,
+      text:{input:`The text to translate and the target language`,
+        output:`The translation only. Keep the original line breaks and paragraphs.`,
+        tone:`Not word-for-word — use expressions natural to that language.`,
+        donts:`Do not add information that is not in the original\nDo not change proper nouns`}},
+    "hd-reading-notes":{name:`HD reading notes`,whenToUse:`organizing notes from a Human Design reading`,
+      whatItDoes:`Turn the key points of a reading into a notes draft`,
+      text:{viewpoint:`Write from the standpoint of someone explaining to a Human Design newcomer.`,
+        steps:`Confirm the topics (type, authority, profile, etc.)\nWrite out the key points\nOrder them so they are easy to follow\nShape them into spoken-style notes`,
+        output:`Key-point notes under each heading. Add a short note for any jargon.`,
+        tone:`Warm, as if speaking directly to the person.`,
+        donts:`Do not let the AI interpret the chart itself (add your own reading)\nDo not use absolute, fixed statements`}},
+    "consult-intake":{name:`Consultation notes`,whenToUse:`organizing notes from a client consultation`,
+      whatItDoes:`Organize what was heard and list the issues and follow-up items`,
+      text:{viewpoint:`Look at it from the client's side, watching for anything that may have been missed.`,
+        input:`Notes or a transcript of the consultation`,
+        steps:`Confirm the purpose of the consultation\nSeparate facts from requests\nWrite out the issues\nList what to confirm next`,
+        output:`An organized list: purpose / facts / requests / issues / follow-up items.`,
+        donts:`Do not make legal or professional judgments (only organize)\nDo not fill gaps with guesses about what was not heard`}},
+    "doc-completeness-check":{name:`Document check points`,whenToUse:`checking application documents for missing entries`,
+      whatItDoes:`Find missing entries and errors against set criteria and point them out`,
+      text:{input:`The document to check and a list of check criteria`,
+        steps:`Confirm the check criteria\nCheck each item for whether it is filled in\nWrite out gaps and questions\nPoint out what needs confirming`,
+        output:`A check table: item / status (OK, needs check, blank) / comment.`,
+        donts:`Do not judge legal validity or whether something will be accepted\nRemind the user to verify current rules with official sources or an expert`}}
+  },
+  broad:[`anything`,`everything`,`all kinds`,`all sorts`,`whatever`,`general-purpose`,`general purpose`,`multi-purpose`,`all-in-one`,`do everything`]
+},
+
+/* ---------- 한국어 ---------- */
+ko:{
+  htmlLang:`ko`, flag:`🇰🇷`, langName:`한국어`,
+  title:`스킬 빌더`,
+  tagline:`탭해서 조합하기만 하면 됩니다. 안전한 Claude Code 스킬을 만들 수 있어요.`,
+  safety:`🔒 출력은 지시문(텍스트)뿐 ─ 스크립트·권한·훅은 일절 포함하지 않습니다`,
+  introSummary:`스킬이 뭔가요? 처음이신 분께`,
+  introBody:`'스킬'은 Claude Code에 미리 갖춰 두는 <b>업무 설명서</b>입니다. 정체는 <code>SKILL.md</code>라는 한 장의 텍스트 파일. '언제 쓰는지' '무엇을 하는지'를 적어 두면 Claude가 그 상황에서 자동으로 따릅니다.<br><br>인터넷에 배포되는 스킬에는 안에 <b>스크립트(프로그램)</b>가 들어 있는 경우가 있어, 잘 모르고 쓰면 위험합니다. 이 빌더는 <b>텍스트 지시</b>만 만들기 때문에, 완성된 스킬은 내용을 전부 읽고 이해할 수 있습니다.`,
+  step1:`템플릿으로 시작하기`, optional:`(선택)`,
+  step1hint:`가까운 것을 탭하면 아래 항목이 자동으로 채워집니다. 비워 둔 채 직접 만들어도 됩니다.`,
+  step2:`스킬 ID`,
+  step2hint:`반각 영문·숫자와 하이픈만. 이것이 스킬 폴더 이름이 됩니다.`,
+  idPlaceholder:`예: blog-writer`, idResult:`생성되는 ID: `,
+  idFallback:`(ID가 비었을 때의 임시 이름)`,
+  step3:`이 스킬은 무엇을 하나요?`,
+  step3hint:`여기가 가장 중요합니다. Claude는 이 설명문을 보고 '쓸지 말지'를 판단합니다.`,
+  label1:`어떤 상황에서 쓰나요?`, label1sub:`(상황 하나로 좁히기)`,
+  ph1:`예: 블로그 글을 쓸 때`,
+  label2:`무엇을 하나요?`, label2sub:`(칩을 고르거나 직접 쓰기)`,
+  ph2:`칩을 고르거나 여기에 직접 쓰세요`,
+  whatCustom:`✏️ 직접 쓰기`,
+  glabel:`완성되는 설명문 (description)`,
+  descEmpty:`위 두 가지를 입력하면 여기에 설명문이 만들어집니다.`,
+  count:`글자 수: `,
+  broadWarn:`⚠ '{w}'은(는) 범위가 너무 넓을 수 있어요`,
+  longWarn:`⚠ 다소 깁니다. 짧게 정리하세요`,
+  step4:`내용 부품 고르기`,
+  step4hint:`필요한 것을 탭하세요. 고른 부품만 아래에 입력란이 나타납니다.`,
+  noComp:`아직 부품이 선택되지 않았습니다. 위 아이콘을 탭해 추가하세요.`,
+  step5:`안전 점검과 출력`,
+  chk1:`발동 조건(언제 쓰는지)이 구체적`,
+  chk1empty:`'어떤 상황에서 쓰나요?'가 비어 있습니다.`,
+  chk1short:`조금 더 구체적으로 적어 주세요.`,
+  chk1broad:`'{w}'은(는) 너무 넓습니다. 상황을 하나로 좁히세요.`,
+  chk2:`하는 일이 하나로 좁혀져 있음`,
+  chk2empty:`'무엇을 하나요?'가 비어 있습니다.`,
+  chk2short:`조금 더 구체적으로 적어 주세요.`,
+  chk2broad:`'{w}'은(는) 너무 넓습니다. 역할을 하나로.`,
+  chk2many:`역할이 여러 개일 수 있어요. 1스킬＝1역할로 나누세요.`,
+  chk3:`'하지 말 것'을 작성함`,
+  chk3msg:`⛔ '하지 말 것' 부품을 골라 적어 주세요. 사고를 막을 수 있습니다.`,
+  chk4:`위험한 요소가 없음 (스크립트·권한 없음)`,
+  outWarn:`⚠ 완료되지 않은 항목이 있습니다. 고친 뒤 배포하면 안심입니다 (지금도 출력은 가능합니다).`,
+  download:`SKILL.md 다운로드`, copy:`본문 복사`,
+  copied:`✓ 복사했습니다`,
+  copyFail:`⚠ 복사하지 못했습니다. 미리보기에서 직접 복사하세요.`,
+  install1:`저장 위치: `,
+  install2:`이 이름의 폴더를 만들고 그 안에 다운로드한 SKILL.md를 넣으세요.`,
+  previewTitle:`미리보기`,
+  previewHint:`이것이 그대로 SKILL.md의 내용이 됩니다.`,
+  footer:`스킬 빌더 ── 1스킬＝하나의 역할. 망설여지면 역할을 나누세요.`,
+  privacyNote:`이 페이지는 익명 접속 분석을 사용합니다(쿠키 없음).`,
+  confirmTpl:`템플릿을 불러오면 지금 입력한 내용이 바뀝니다. 계속할까요?`,
+  descPlaceholder:`(설명문을 입력하세요)`, selected:`✓ 선택됨`,
+  ctaTitle:`더 활용하고 싶으신가요?`,
+  ctaBody:`본격적인 스킬 제작, 당신의 업무에 맞춘 맞춤형 스킬, AI 활용 강좌에 관심이 있으신가요?`,
+  ctaOrder:`맞춤 제작 문의`, ctaCourse:`AI 강좌 보기`,
+  emailTitle:`파일을 받기 전에`,
+  emailBody:`이메일 주소를 입력하시면 SKILL.md를 다운로드할 수 있습니다.`,
+  emailPh:`your@email.com`, emailSubmit:`받기`, emailSkip:`다음에 하기`,
+  emailPrivacy:`이메일은 안내 목적으로만 사용하며 제3자에게 제공하지 않습니다.`,
+  emailThanks:`✓ 감사합니다`,
+  emailErr:`올바른 이메일 주소를 입력하세요.`,
+  emailErr2:`전송에 실패했습니다. 연결을 확인하고 다시 시도해 주세요.`,
+  whenPrefix:``, whenSuffix:` 상황에서 사용. `, period:`.`,
+  whatPresets:[
+    {label:`초안 만들기`, value:`읽기 쉬운 초안을 만든다`},
+    {label:`요점 정리`,   value:`요점을 정리해 요약한다`},
+    {label:`점검`,       value:`내용을 점검하고 고칠 점을 짚는다`},
+    {label:`체재 정리`,   value:`정해진 서식으로 정리한다`},
+    {label:`번역`,       value:`지정된 언어로 번역한다`}
+  ],
+  whenSelectDefault:`상황 유형 선택…`, whenCustom:`직접 쓰기`,
+  whenAidHelp:`'___' 부분을 당신의 구체적인 상황으로 바꿔 쓰세요.`,
+  confirmReplace:`현재 '상황' 입력을 바꿀까요?`,
+  tplIndustryLabel:`업종별 출발점 (HD·전문 자격)`,
+  whenPatterns:[
+    {label:`문서나 자료를 만드는 상황`, scaffold:`___을 쓸`},
+    {label:`내용을 점검하는 상황`,     scaffold:`___을 점검할`},
+    {label:`정보를 조사하는 상황`,     scaffold:`___을 조사할`},
+    {label:`상담·의뢰를 받는 상황`,   scaffold:`___의 상담을 받을`},
+    {label:`번역·바꿔쓰는 상황`,       scaffold:`___을 번역할`}
+  ],
+  comp:{
+    input:{label:`입력`,ph:`이 스킬이 받는 것 (예: 주제, 대상 글)`},
+    steps:{label:`순서`,ph:`한 줄에 한 단계, 위에서부터 순서대로.`},
+    output:{label:`출력 형식`,ph:`출력의 형태·길이·구성 (예: 제목 + 본문 1500자)`},
+    tone:{label:`어조·문체`,ph:`예: 정중하고 친근한 어조; 전문 용어 피하기`},
+    examples:{label:`예시`,ph:`입력과 출력의 구체적인 예시.`},
+    refs:{label:`참고 파일`,ph:`한 줄에 한 경로 (예: ~/Documents/...)`},
+    donts:{label:`하지 말 것`,ph:`한 줄에 하나씩, 해서는 안 되는 것.`},
+    viewpoint:{label:`시점·입장`,ph:`어떤 시선·입장에서 임할지 (예: "초보자도 아는 말로", "고객 응대의 시선으로"). "무엇이든 아는 전문가" 식 설정은 피한다.`}
+  },
+  tpl:{
+    "blog-writer":{name:`글쓰기`,whenToUse:`블로그나 공지 글을 쓸`,
+      whatItDoes:`지정된 주제로 읽기 쉬운 초안을 작성한다`,
+      text:{steps:`주제와 목적을 확인한다\n구성(제목)을 먼저 정한다\n본문을 작성한다\n다시 읽고 다듬는다`,
+        output:`제목 + 본문. 길이 지정이 없으면 약 1500자.`,
+        tone:`정중하고 친근한 어조. 전문 용어를 피하고 쉽게 쓴다.`,
+        donts:`확인 없이 단정하지 않는다\n지정된 길이를 크게 넘기지 않는다`}},
+    "research-summary":{name:`조사·정리`,whenToUse:`어떤 주제를 조사해 요점을 알고 싶을`,
+      whatItDoes:`주제를 조사해 요점을 항목별로 정리한다`,
+      text:{steps:`조사 범위를 확인한다\n정보를 모은다\n요점을 정리한다\n출처를 덧붙인다`,
+        output:`요점 목록(5~8개) + 참고한 출처.`,
+        donts:`출처 없는 정보를 사실로 쓰지 않는다\n추측과 사실을 섞지 않는다`}},
+    "doc-checker":{name:`점검·검토`,whenToUse:`글이나 서류를 제출 전에 점검하고 싶을`,
+      whatItDoes:`지정된 관점으로 내용을 점검하고 고칠 점을 짚어낸다`,
+      text:{input:`점검할 글 또는 서류`,
+        steps:`점검 관점을 확인한다\n위에서부터 순서대로 읽는다\n문제점을 적는다\n고치는 방법을 덧붙인다`,
+        output:`문제 목록. 각 항목에 위치 / 문제 / 고치는 방법을 적는다.`,
+        donts:`본문을 임의로 고쳐 쓰지 않는다 (지적만 한다)`}},
+    "doc-formatter":{name:`문서 정리`,whenToUse:`문서의 체재나 서식을 다듬고 싶을`,
+      whatItDoes:`정해진 서식에 맞춰 문서의 모양을 다듬는다`,
+      text:{input:`다듬을 대상 문서`,
+        steps:`목표 서식을 확인한다\n제목·문단·목록을 정리한다\n표기를 통일한다`,
+        output:`서식이 정리된 문서. 내용은 바꾸지 않는다.`,
+        donts:`글의 내용이나 의미를 바꾸지 않는다`}},
+    "translator":{name:`번역`,whenToUse:`글을 다른 언어로 번역하고 싶을`,
+      whatItDoes:`지정된 언어로 의미를 살려 자연스럽게 옮긴다`,
+      text:{input:`번역할 글과 번역할 대상 언어`,
+        output:`번역문만. 원래 줄바꿈과 문단을 유지한다.`,
+        tone:`직역이 아니라 그 언어로 자연스러운 표현으로 한다.`,
+        donts:`원문에 없는 정보를 더하지 않는다\n고유명사를 임의로 바꾸지 않는다`}},
+    "hd-reading-notes":{name:`HD 리딩 메모`,whenToUse:`휴먼디자인 리딩 내용을 메모로 정리할`,
+      whatItDoes:`리딩에서 전할 요점을 메모 초안으로 만든다`,
+      text:{viewpoint:`휴먼디자인을 처음 듣는 사람도 이해할 수 있는 말로 쓰는 입장.`,
+        steps:`다룰 주제(타입·결정권·프로파일 등)를 확인한다\n요점을 적는다\n상대가 이해하기 쉬운 순서로 배열한다\n말하듯이 메모로 다듬는다`,
+        output:`제목별 요점 메모. 전문 용어에는 한마디 보충을 붙인다.`,
+        tone:`따뜻하게, 상대에게 말을 건네는 어조.`,
+        donts:`차트 해석 자체를 AI에 맡기지 않는다(자신의 해석을 넣는다)\n단정적인 표현을 쓰지 않는다`}},
+    "consult-intake":{name:`상담 내용 정리`,whenToUse:`고객의 상담·면담 내용을 정리할`,
+      whatItDoes:`들은 내용을 정리해 쟁점과 다음 확인 사항을 짚어낸다`,
+      text:{viewpoint:`상담자의 입장에 서서, 빠뜨린 것은 없는지 확인하는 시선으로 본다.`,
+        input:`상담·면담 메모 또는 전사 내용`,
+        steps:`상담의 목적을 확인한다\n사실과 요청을 나눠 정리한다\n쟁점을 적는다\n다음에 확인할 것을 적는다`,
+        output:`'상담 목적 / 사실 / 요청 / 쟁점 / 확인 사항' 정리 목록.`,
+        donts:`법적·전문적 가부 판단은 하지 않는다(정리만 한다)\n듣지 않은 것을 추측으로 채우지 않는다`}},
+    "doc-completeness-check":{name:`서류 점검 관점`,whenToUse:`신청 서류 등의 기입 누락·미비를 점검할`,
+      whatItDoes:`정한 관점으로 기입 누락과 미비를 찾아 지적한다`,
+      text:{input:`점검할 서류와 점검 관점 목록`,
+        steps:`점검 관점을 확인한다\n항목별로 기입 여부를 본다\n누락·의문점을 적는다\n확인할 곳을 알린다`,
+        output:`'항목 / 상태(OK·확인 필요·미기입) / 코멘트' 점검표.`,
+        donts:`법적 가부나 접수 가부 판단은 하지 않는다\n제도·요건의 최신 정보는 공식 정보나 전문가로 확인하도록 안내한다`}}
+  },
+  broad:[`모든`,`전부`,`다양한`,`여러`,`전반`,`무엇이든`,`만능`]
+}
+
+};
+
+/* ============================================================
+   状態
+   ============================================================ */
+const state = {id:"", whenToUse:"", whatItDoes:"", whatPreset:null, on:{}, text:{}};
+COMPONENT_META.forEach(c=>{state.on[c.key]=false; state.text[c.key]="";});
+
+let currentLang = "jp";
+try{ const saved=localStorage.getItem("sb-lang"); if(saved && I18N[saved]) currentLang=saved; }catch(e){}
+let L = I18N[currentLang];
+let emailDone = false;
+
+/* ============================================================
+   ユーティリティ
+   ============================================================ */
+const $ = id => document.getElementById(id);
+
+function slug(s){
+  return (s||"").toLowerCase().trim()
+    .replace(/[\s_]+/g,"-").replace(/[^a-z0-9-]/g,"")
+    .replace(/-+/g,"-").replace(/^-+|-+$/g,"");
+}
+function broadHit(s){
+  const low=(s||"").toLowerCase();
+  for(const b of L.broad){ if(low.indexOf(b.toLowerCase())>=0) return b; }
+  return "";
+}
+function buildDesc(){
+  const w=state.whenToUse.trim();
+  let d=state.whatItDoes.trim();
+  if(d && w && w.indexOf(d)>=0) d="";
+  let s="";
+  if(w) s += L.whenPrefix + w + L.whenSuffix;
+  if(d) s += withPeriod(d);
+  return s.trim();
+}
+function yamlQuote(s){
+  return '"' + String(s).replace(/\\/g,"\\\\").replace(/"/g,'\\"')
+    .replace(/\n/g,"\\n").replace(/\t/g,"\\t") + '"';
+}
+function withPeriod(s){
+  return /[.。!！?？]$/.test(s) ? s : s + L.period;
+}
+function buildMD(){
+  const id = slug(state.id) || "my-skill";
+  const desc = buildDesc();
+  let md = "---\n";
+  md += "name: " + id + "\n";
+  md += "description: " + yamlQuote(desc || L.descPlaceholder) + "\n";
+  md += "---\n\n";
+  md += "# " + id + "\n";
+  if(state.whatItDoes.trim()) md += "\n" + withPeriod(state.whatItDoes.trim()) + "\n";
+  for(const c of COMPONENT_META){
+    if(!state.on[c.key]) continue;
+    const t = state.text[c.key].trim();
+    if(!t) continue;
+    md += "\n## " + L.comp[c.key].label + "\n";
+    const lines = t.split("\n").map(x=>x.trim()).filter(Boolean);
+    if(c.key==="steps"){
+      lines.forEach((x,i)=>{ md += (i+1) + ". " + x + "\n"; });
+    } else if(c.key==="donts" || c.key==="refs"){
+      lines.forEach(x=>{ md += "- " + x + "\n"; });
+    } else {
+      md += t + "\n";
+    }
+  }
+  return md;
+}
+
+/* ============================================================
+   安全チェック
+   ============================================================ */
+function runChecks(){
+  const w=state.whenToUse.trim(), d=state.whatItDoes.trim();
+  const list=[];
+  const c1 = w.length>=4 && !broadHit(w) && w.indexOf("___")<0;
+  list.push({ok:c1, label:L.chk1,
+    msg: !w ? L.chk1empty
+       : w.indexOf("___")>=0 ? L.whenAidHelp
+       : w.length<4 ? L.chk1short
+       : L.chk1broad.replace("{w}", broadHit(w))});
+  const manyCommas = (d.match(/[、,，]/g)||[]).length>=3;
+  const c2 = d.length>=3 && !broadHit(d) && !manyCommas;
+  list.push({ok:c2, label:L.chk2,
+    msg: !d ? L.chk2empty
+       : d.length<3 ? L.chk2short
+       : broadHit(d) ? L.chk2broad.replace("{w}", broadHit(d))
+       : L.chk2many});
+  const c3 = state.on.donts && state.text.donts.trim().length>0;
+  list.push({ok:c3, label:L.chk3, msg:L.chk3msg});
+  list.push({ok:true, label:L.chk4, msg:""});
+  return list;
+}
+
+/* ============================================================
+   描画
+   ============================================================ */
+function renderLangbar(){
+  const bar=$("langbar"); bar.innerHTML="";
+  Object.keys(I18N).forEach(code=>{
+    const b=document.createElement("button");
+    b.type="button";
+    b.className="lang-btn"+(code===currentLang?" on":"");
+    b.innerHTML="<span>"+I18N[code].flag+"</span><span>"+I18N[code].langName+"</span>";
+    b.onclick=()=>applyLang(code);
+    bar.appendChild(b);
+  });
+}
+
+function renderTemplates(){
+  const g=$("templateGrid"); g.innerHTML="";
+  const gi=$("templateGridIndustry"); gi.innerHTML="";
+  TEMPLATE_META.forEach(meta=>{
+    const t=L.tpl[meta.id];
+    const b=document.createElement("button");
+    b.type="button"; b.className="tile";
+    b.innerHTML='<span class="ico">'+meta.icon+'</span><span class="lbl">'+t.name+'</span><span class="chk"></span>';
+    b.onclick=()=>applyTemplate(meta.id);
+    (meta.cat==="industry"?gi:g).appendChild(b);
+  });
+  $("tplIndustryLabel").textContent=L.tplIndustryLabel;
+}
+
+function renderWhenSelect(){
+  const sel=$("whenSelect");
+  sel.innerHTML="";
+  const def=document.createElement("option");
+  def.value=""; def.textContent=L.whenSelectDefault;
+  def.disabled=true; def.selected=true;
+  sel.appendChild(def);
+  L.whenPatterns.forEach((p,i)=>{
+    const o=document.createElement("option");
+    o.value="p"+i; o.textContent=p.label;
+    sel.appendChild(o);
+  });
+  const cu=document.createElement("option");
+  cu.value="custom"; cu.textContent=L.whenCustom;
+  sel.appendChild(cu);
+}
+
+function renderWhatChips(){
+  const box=$("whatChips"); box.innerHTML="";
+  L.whatPresets.forEach((p,i)=>{
+    const b=document.createElement("button");
+    b.type="button";
+    b.className="chip"+(state.whatPreset===i?" on":"");
+    b.textContent=p.label;
+    b.onclick=()=>setWhat(p.value,i);
+    box.appendChild(b);
+  });
+  const c=document.createElement("button");
+  c.type="button";
+  c.className="chip custom"+(state.whatPreset==="custom"?" on":"");
+  c.textContent=L.whatCustom;
+  c.onclick=()=>{ state.whatPreset="custom"; renderWhatChips(); $("whatItDoes").focus(); };
+  box.appendChild(c);
+}
+function setWhat(text,preset){
+  state.whatItDoes=text;
+  state.whatPreset=preset;
+  $("whatItDoes").value=text;
+  renderWhatChips();
+  update();
+}
+
+function renderComponentTiles(){
+  const g=$("componentGrid"); g.innerHTML="";
+  COMPONENT_META.forEach(c=>{
+    const b=document.createElement("button");
+    b.type="button";
+    b.className="tile"+(state.on[c.key]?" on":"");
+    b.innerHTML='<span class="ico">'+c.icon+'</span><span class="lbl">'+L.comp[c.key].label+'</span>'+
+                '<span class="chk">'+(state.on[c.key]?L.selected:"")+'</span>';
+    b.onclick=()=>{
+      state.on[c.key]=!state.on[c.key];
+      renderComponentTiles(); renderComponentFields(); update();
+    };
+    g.appendChild(b);
+  });
+}
+
+function renderComponentFields(){
+  const wrap=$("componentFields"); wrap.innerHTML="";
+  const active=COMPONENT_META.filter(c=>state.on[c.key]);
+  if(active.length===0){
+    const p=document.createElement("p");
+    p.className="empty-note"; p.textContent=L.noComp;
+    wrap.appendChild(p); return;
+  }
+  active.forEach(c=>{
+    const card=document.createElement("div");
+    card.className="field-card";
+    const head=document.createElement("div");
+    head.className="fhead";
+    head.innerHTML='<span class="ico">'+c.icon+'</span>'+L.comp[c.key].label;
+    const ta=document.createElement("textarea");
+    ta.placeholder=L.comp[c.key].ph;
+    ta.value=state.text[c.key];
+    ta.oninput=()=>{ state.text[c.key]=ta.value; update(); };
+    card.appendChild(head); card.appendChild(ta);
+    wrap.appendChild(card);
+  });
+}
+
+function renderChecklist(){
+  const ul=$("checklist"); ul.innerHTML="";
+  let hasIssue=false;
+  runChecks().forEach(c=>{
+    if(!c.ok) hasIssue=true;
+    const li=document.createElement("li");
+    li.className=c.ok?"ok":"ng";
+    let html='<span class="mark">'+(c.ok?"✓":"!")+'</span><span><span>'+c.label+'</span>';
+    if(!c.ok && c.msg) html+='<span class="cmsg">'+c.msg+'</span>';
+    html+='</span>';
+    li.innerHTML=html;
+    ul.appendChild(li);
+  });
+  const warn=$("outputWarn");
+  if(hasIssue){ warn.textContent=L.outWarn; warn.classList.add("show"); }
+  else warn.classList.remove("show");
+}
+
+function renderDesc(){
+  const desc=buildDesc();
+  const p=$("descPreview"), cnt=$("descCount");
+  if(desc){
+    p.textContent=desc; p.classList.remove("empty");
+    let note=L.count+desc.length;
+    const bh=broadHit(desc);
+    if(bh) note+=" · "+L.broadWarn.replace("{w}", bh);
+    else if(desc.length>200) note+=" · "+L.longWarn;
+    cnt.textContent=note;
+  } else {
+    p.textContent=L.descEmpty; p.classList.add("empty");
+    cnt.textContent="";
+  }
+}
+
+function renderId(){
+  const s=slug(state.id);
+  $("idResult").innerHTML = s
+    ? L.idResult+"<b>"+s+"</b>"
+    : L.idResult+"<b>my-skill</b> "+L.idFallback;
+}
+
+function renderInstall(){
+  const id=slug(state.id)||"my-skill";
+  $("installHint").innerHTML =
+    L.install1+"<code>~/.claude/skills/"+id+"/SKILL.md</code><br>"+L.install2;
+}
+
+function update(){
+  renderDesc();
+  renderChecklist();
+  renderId();
+  renderInstall();
+  $("whenAidHelp").hidden = state.whenToUse.indexOf("___")<0;
+  $("previewArea").textContent=buildMD();
+}
+
+/* ============================================================
+   言語切り替え
+   ============================================================ */
+function applyLang(lang){
+  if(!I18N[lang]) return;
+  currentLang=lang;
+  L=I18N[lang];
+  try{ localStorage.setItem("sb-lang", lang); }catch(e){}
+  document.documentElement.lang=L.htmlLang;
+  document.title=L.title;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent=L[el.dataset.i18n]; });
+  document.querySelectorAll("[data-i18n-html]").forEach(el=>{ el.innerHTML=L[el.dataset.i18nHtml]; });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{ el.placeholder=L[el.dataset.i18nPh]; });
+  if(typeof state.whatPreset==="number") state.whatPreset="custom";
+  renderLangbar();
+  renderTemplates();
+  renderWhenSelect();
+  renderWhatChips();
+  renderComponentTiles();
+  renderComponentFields();
+  update();
+}
+
+/* ============================================================
+   テンプレート適用
+   ============================================================ */
+function applyTemplate(id){
+  const tpl=L.tpl[id];
+  const meta=TEMPLATE_META.find(t=>t.id===id);
+  const dirty = state.id || state.whenToUse || state.whatItDoes ||
+                COMPONENT_META.some(c=>state.on[c.key] || state.text[c.key]);
+  if(dirty && !confirm(L.confirmTpl)) return;
+  state.id=id;
+  state.whenToUse=tpl.whenToUse;
+  state.whatItDoes=tpl.whatItDoes;
+  state.whatPreset="custom";
+  COMPONENT_META.forEach(c=>{
+    state.on[c.key]=meta.on.indexOf(c.key)>=0;
+    state.text[c.key]=(tpl.text && tpl.text[c.key]) || "";
+  });
+  $("skillId").value=id;
+  $("whenToUse").value=tpl.whenToUse;
+  $("whatItDoes").value=tpl.whatItDoes;
+  renderWhatChips();
+  renderComponentTiles();
+  renderComponentFields();
+  update();
+}
+
+/* ============================================================
+   入力欄の配線
+   ============================================================ */
+$("skillId").oninput=e=>{ state.id=e.target.value; update(); };
+$("whenToUse").oninput=e=>{ state.whenToUse=e.target.value; update(); };
+$("whenSelect").onchange=e=>{
+  const v=e.target.value;
+  e.target.selectedIndex=0;
+  if(v==="custom"){ $("whenToUse").focus(); return; }
+  if(v.charAt(0)==="p"){
+    const p=L.whenPatterns[parseInt(v.slice(1),10)];
+    if(state.whenToUse.trim() && !confirm(L.confirmReplace)) return;
+    state.whenToUse=p.scaffold;
+    $("whenToUse").value=p.scaffold;
+    update();
+    const idx=p.scaffold.indexOf("___");
+    $("whenToUse").focus();
+    if(idx>=0) $("whenToUse").setSelectionRange(idx,idx+3);
+  }
+};
+$("whatItDoes").oninput=e=>{
+  state.whatItDoes=e.target.value;
+  state.whatPreset="custom";
+  renderWhatChips();
+  update();
+};
+
+/* ============================================================
+   出力 ＆ メール登録ゲート
+   ============================================================ */
+/* 匿名アクセス解析（GoatCounter）へイベント送信。未読込・失敗時は何もしない */
+function track(name){
+  try{
+    if(window.goatcounter && typeof window.goatcounter.count==="function"){
+      window.goatcounter.count({path:name, event:true});
+    }
+  }catch(e){}
+}
+function doDownload(){
+  const md=buildMD();
+  const blob=new Blob([md],{type:"text/markdown;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="SKILL.md";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  track("download");
+}
+$("downloadBtn").onclick=()=>{
+  if(CONFIG.formEndpoint && !emailDone) openEmailModal();
+  else doDownload();
+};
+$("copyBtn").onclick=async()=>{
+  try{ await navigator.clipboard.writeText(buildMD()); flash(L.copied); track("copy"); }
+  catch(e){ flash(L.copyFail); }
+};
+function flash(msg){
+  const h=$("installHint");
+  h.innerHTML='<span class="toast">'+msg+'</span>';
+  setTimeout(renderInstall,1900);
+}
+
+function openEmailModal(){
+  $("emailErr").hidden=true;
+  $("emailInput").value="";
+  $("emailSkip").style.display = CONFIG.allowSkip ? "block" : "none";
+  $("emailModal").hidden=false;
+}
+function closeEmailModal(){ $("emailModal").hidden=true; }
+$("emailSkip").onclick=()=>{ closeEmailModal(); doDownload(); };
+$("emailSubmit").onclick=async()=>{
+  const v=$("emailInput").value.trim();
+  const err=$("emailErr");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){
+    err.textContent=L.emailErr; err.hidden=false; return;
+  }
+  let ok=false;
+  try{
+    const res=await fetch(CONFIG.formEndpoint,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({email:v, tool:"skill-builder", lang:currentLang})
+    });
+    ok=res.ok;
+  }catch(e){ ok=false; }
+  if(!ok){ err.textContent=L.emailErr2; err.hidden=false; return; }
+  emailDone=true;
+  closeEmailModal();
+  doDownload();
+  flash(L.emailThanks);
+};
+
+/* CTAリンク ─ 未設定（空 or "#"）のボタンは隠す。両方未設定ならCTA枠ごと隠す */
+(function setupCTA(){
+  const oOk=CONFIG.orderUrl && CONFIG.orderUrl!=="#";
+  const cOk=CONFIG.courseUrl && CONFIG.courseUrl!=="#";
+  if(oOk){ $("ctaOrder").href=CONFIG.orderUrl; } else { $("ctaOrder").style.display="none"; }
+  if(cOk){ $("ctaCourse").href=CONFIG.courseUrl; } else { $("ctaCourse").style.display="none"; }
+  if(!oOk && !cOk) $("ctaCard").style.display="none";
+})();
+
+/* ============================================================
+   初期化（言語データの構造チェック → 描画）
+   ============================================================ */
+Object.keys(I18N).forEach(code=>{
+  const x=I18N[code];
+  COMPONENT_META.forEach(c=>{ if(!x.comp||!x.comp[c.key]) console.warn("I18N."+code+".comp 欠落: "+c.key); });
+  TEMPLATE_META.forEach(t=>{ if(!x.tpl||!x.tpl[t.id]) console.warn("I18N."+code+".tpl 欠落: "+t.id); });
+});
+applyLang(currentLang);
+
+/* 匿名アクセス解析（GoatCounter）─ goatcounterCode 設定時のみ読み込む。Cookie不使用 */
+if(CONFIG.goatcounterCode){
+  var gc=document.createElement("script");
+  gc.async=true;
+  gc.src="https://gc.zgo.at/count.js";
+  gc.setAttribute("data-goatcounter","https://"+CONFIG.goatcounterCode+".goatcounter.com/count");
+  document.head.appendChild(gc);
+  var pn=document.getElementById("privacyNote");
+  if(pn) pn.style.display="block";
+}
+</script>
+</body>
+</html>
